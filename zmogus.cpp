@@ -1,3 +1,8 @@
+/**
+ * @file zmogus.cpp
+ * @brief Bazinės klasės Zmogus metodų realizacija.
+ */
+
 #include "zmogus.h"
 
 Zmogus::Zmogus() = default;
