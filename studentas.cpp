@@ -1,3 +1,8 @@
+/**
+ * @file studentas.cpp
+ * @brief Studentas klasės metodų ir operatorių realizacija.
+ */
+
 #include "studentas.h"
 #include <algorithm>
 #include <utility>
