@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(StudentuVidurkiai VERSION 1.5 LANGUAGES CXX)
+project(StudentuVidurkiai VERSION 2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,3 +32,27 @@ target_compile_options(test_studentas PRIVATE -UNDEBUG)
 
 enable_testing()
 add_test(NAME StudentasTestai COMMAND test_studentas)
+
+# Doctest vienetiniu testu karkasas
+include(FetchContent)
+
+FetchContent_Declare(
+    doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG v2.4.11
+    GIT_SHALLOW TRUE
+)
+
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+FetchContent_MakeAvailable(doctest)
+
+# Studentas klases vienetiniai testai
+add_executable(test_doctest
+    test_doctest.cpp
+    studentas.cpp
+    zmogus.cpp
+)
+
+target_link_libraries(test_doctest PRIVATE doctest::doctest)
+
+add_test(NAME StudentasDoctest COMMAND test_doctest)
