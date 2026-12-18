@@ -1,4 +1,31 @@
 /**
+ * @mainpage StudentuVidurkiai-OOP v2.0
+ * 
+ * @section aprasymas Programos aprasymas
+ * 
+ * Programa skirta studentu duomenu apdorojimui,
+ * galutiniu balu skaiciavimui, rusiavimui ir skirstymui.
+ * 
+ * @section strukturos Programos struktura
+ * 
+ * - Zmogus - abstrakti bazine klase.
+ * - Studentas - is Zmogus klases paveldinti klase.
+ * - Failu apdorojimo funkcijos - duomenu nuskaitymas,
+ *   generavimas ir rezultatu isvedimas.
+ * - Pagrindine programa - konteineriu valdymas,
+ *   rusiavimas ir studentu skirstymo strategijos.
+ * 
+ * @section testavimas Testavimas
+ * 
+ * Programos klases testuojamos naudojant assert
+ * ir doctest vienetiniu testu karkasa.
+ * 
+ * @section dokumentacija Dokumentacija
+ * 
+ * Dokumentacija sugeneruota naudojant Doxygen
+ */
+
+/**
  * @file main.cpp
  * @brief Pagrindinės studentų duomenų apdorojimo funkcijos.
  * @details Realizuojamas studentų rūšiavimas, skirstymas,

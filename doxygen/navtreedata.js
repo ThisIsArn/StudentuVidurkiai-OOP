@@ -25,6 +25,7 @@
 var NAVTREE =
 [
   [ "StudentuVidurkiai-OOP", "index.html", [
+    [ "StudentuVidurkiai-OOP v2.0", "index.html", "index" ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
