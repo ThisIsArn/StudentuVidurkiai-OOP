@@ -70,13 +70,13 @@ void nuskaitytiFailaImpl(Konteineris& studentai,
     failas.close();
 }
 
-void nuskaitytiFaila(vector<Studentas>& studentai,
-                    string failoPavadinimas) {
+void nuskaitytiFaila(std::vector<Studentas>& studentai,
+                    std::string failoPavadinimas) {
     nuskaitytiFailaImpl(studentai, failoPavadinimas);
 }
 
-void nuskaitytiFaila(list<Studentas>& studentai,
-                    string failoPavadinimas) {
+void nuskaitytiFaila(std::list<Studentas>& studentai,
+                    std::string failoPavadinimas) {
     nuskaitytiFailaImpl(studentai, failoPavadinimas);
 }
 
@@ -150,12 +150,12 @@ void isvestiFailaImpl(const Konteineris& studentai,
     failas.close();
 }
 
-void isvestiFaila(const vector<Studentas>& studentai,
-                  string failoPavadinimas) {
+void isvestiFaila(const std::vector<Studentas>& studentai,
+                  std::string failoPavadinimas) {
     isvestiFailaImpl(studentai, failoPavadinimas);
 }
 
-void isvestiFaila(const list<Studentas>& studentai,
-                  string failoPavadinimas) {
+void isvestiFaila(const std::list<Studentas>& studentai,
+                  std::string failoPavadinimas) {
     isvestiFailaImpl(studentai, failoPavadinimas);
 }
