@@ -76,35 +76,80 @@ Objektinio programavimo užduotis.
 - Pridėti abstrakcijos, paveldėjimo, polimorfizmo ir virtualaus destruktoriaus testai.
 - Patikrintas abiejų konteinerių veikimas ir CTest testų rinkinys Release režimu.
 
+### v2.0
+
+- Pridėta išsami `Zmogus` ir `Studentas` klasių Doxygen dokumentacija.
+- Dokumentuotos failų apdorojimo funkcijos, pagrindinė programos logika ir skirstymo strategijos.
+- Sugeneruota HTML dokumentacija atskirame `doxygen/` kataloge.
+- Sukurtas dokumentacijos pradinis puslapis, klasių paveldėjimo diagramos ir paieškos sistema.
+- Integruotas doctest 2.4.11 vienetinių testų karkasas naudojant CMake FetchContent.
+- Realizuota 10 vienetinių testų atvejų, apimančių 57 sėkmingus tikrinimus.
+- Išsaugoti ankstesni automatiniai testai ir patikrintas abiejų testų rinkinių veikimas Release režimu.
+- Pridėtos dokumentacijos ir testavimo ekrano nuotraukos.
+
 ## Programos paleidimas
 
-### Diegimas ir kompiliavimas naudojant CMake (v1.5)
+### Diegimas ir kompiliavimas naudojant CMake (v2.0)
 
-Reikalingas C++17 palaikantis kompiliatorius, CMake 3.16 arba naujesnis ir pasirinkta kompiliavimo sistema (šiame tyrime – Ninja).
+Reikalingi įrankiai:
+
+- C++17 palaikantis GCC kompiliatorius.
+- CMake 3.16 arba naujesnis.
+- Ninja kompiliavimo sistema.
+- Git.
+- Interneto ryšys pirminiam doctest priklausomybės atsisiuntimui.
 
 Windows sistemoje, naudojant MSYS2 UCRT64 terminalą, reikalingus įrankius galima įdiegti taip:
 
 ```bash
-pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja git
 ```
 
-Atsisiuntus v1.5 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
+Atsisiuntus v2.0 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
 
 ```bash
-cmake -S . -B build -G Ninja -DOPT_LEVEL=2
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPT_LEVEL=2
 cmake --build build
 ./build/StudentuVidurkiai.exe
 ```
 
 Optimizavimo lygis pasirenkamas parametru `OPT_LEVEL` (0-3, numatytasis 0). Konfigūracija skirta GCC kompiliatoriui.
 
-Automatinių klasės testų paleidimas:
+CMake automatiškai atsisiunčia doctest 2.4.11 naudojant `FetchContent`, todėl papildomai diegti šio testavimo karkaso nereikia.
+
+### Automatinių testų paleidimas
+
+Abiejų testų rinkinių paleidimas:
 
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
-Testai naudoja `assert`; CMake testų taikiniui naudojamas kompiliatoriaus parametras `-UNDEBUG`, užtikrinantis, kad tikrinimai išliktų įjungti ir Release režimu. Testuojami konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas, netinkamų duomenų atmetimas, perkrauti įvesties ir išvesties operatoriai, darbas su failų srautais, abstrakcija, paveldėjimas ir polimorfizmas. Tai nėra visų galimų įvesties atvejų patikra.
+Atskiras ankstesnių testų paleidimas:
+
+```bash
+./build/test_studentas.exe
+```
+
+Atskiras doctest vienetinių testų paleidimas:
+
+```bash
+./build/test_doctest.exe
+```
+
+Ankstesni testai naudoja `assert`. CMake testų taikiniui naudojamas kompiliatoriaus parametras `-UNDEBUG`, užtikrinantis, kad tikrinimai išliktų įjungti ir Release režimu.
+
+Doctest testai naudoja `CHECK`, `REQUIRE`, `CHECK_FALSE`, `REQUIRE_FALSE`, `CHECK_THROWS_AS` ir `doctest::Approx`.
+
+### CMake suderinamumas
+
+Doctest 2.4.11 naudoja senesnę CMake konfigūraciją. Siekiant užtikrinti suderinamumą su CMake 4.x, projekto `CMakeLists.txt` faile prieš `FetchContent_MakeAvailable(doctest)` nustatytas parametras:
+
+```cmake
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+```
+
+Konfigūravimo metu gali būti pateiktas įspėjimas dėl senesnių CMake versijų suderinamumo. Atliktų bandymų metu šis įspėjimas netrukdė kompiliavimui ir testų vykdymui.
 
 ### Naudojimosi instrukcija
 
@@ -150,6 +195,12 @@ Programos paleidimas:
 - `benchmark_oop_results/programu_dydziai.csv` – aštuonių vykdomųjų failų dydžiai.
 - `.gitattributes` – Bash scenarijų LF eilučių pabaigų nustatymas.
 
+- `test_doctest.cpp` – doctest vienetiniai klasių testai.
+- `Doxyfile` – Doxygen dokumentacijos generavimo konfigūracija.
+- `doxygen/` – sugeneruota HTML dokumentacija.
+- `doxygen/index.html` – pagrindinis dokumentacijos puslapis.
+- `screenshots/` – programos veikimo, tyrimų, testavimo ir dokumentacijos ekrano nuotraukos.
+
 ## Testavimo aplinka
 
 - Procesorius: AMD Ryzen 5 4600H
@@ -158,7 +209,7 @@ Programos paleidimas:
 - Kompiliatorius: g++ (MSYS2 UCRT64)
 - v0.2–v1.0 tyrimuose papildomos kompiliatoriaus optimizacijos nenaudotos. v1.1 tyrime naudoti -O0, -O1, -O2 ir -O3 optimizavimo lygiai.
 
-Ankstesnių versijų tyrimų rezultatai ir jų kompiliavimo komandos pateikiami kaip istorinė dokumentacija. Norint pakartoti konkretų tyrimą, reikia naudoti atitinkamos versijos šaltinio kodą. v1.5 spartos tyrimas neatliktas.
+Ankstesnių versijų tyrimų rezultatai ir jų kompiliavimo komandos pateikiami kaip istorinė dokumentacija. Norint pakartoti konkretų tyrimą, reikia naudoti atitinkamos versijos šaltinio kodą. v1.5 ir v2.0 versijose nauji spartos tyrimai neatlikti.
 
 ## v0.2 Studentų failų generavimo tyrimas
 
@@ -680,7 +731,7 @@ Visų 48 bandymų grupių dydžiai sutapo su ankstesniais rezultatais.
 
 ## v1.2 - Rule of Three ir įvesties bei išvesties operatoriai
 
-Šis skyrius dokumentuoja v1.2 realizaciją ir jos bandymus. Čia pateiktos kompiliavimo komandos skirtos v1.2 šaltinio kodui; aktualios v1.5 komandos pateiktos programos paleidimo ir v1.5 skyriuose.
+Šis skyrius dokumentuoja v1.2 realizaciją ir jos bandymus. Čia pateiktos kompiliavimo komandos skirtos v1.2 šaltinio kodui; aktualios v2.0 komandos pateiktos programos paleidimo skyriuje.
 
 ### Versijos tikslas
 
@@ -1267,3 +1318,203 @@ Nuotraukose matomi pavienių funkcionalumo bandymų laikai ir apytiksliai atmint
 - Abiejų konteinerių integraciniai bandymai su trečiąja strategija pateikė vienodus rezultatus.
 
 v1.5 versijoje dėmesys skiriamas objektinio programavimo principams ir funkcionalumo patikrai. Naujas didelės apimties spartos tyrimas neatliktas, o visos įvesties ir skirstymo kombinacijos iš naujo netestuotos. Ankstesnių versijų tyrimų duomenys išsaugoti kaip istoriniai rezultatai.
+
+## v2.0 - Doxygen dokumentacija ir vienetiniai testai
+
+### Versijos tikslas
+
+Parengti išsamią programos techninę dokumentaciją, integruoti C++ vienetinių testų karkasą ir patikrinti ankstesnėse versijose realizuotų klasių funkcionalumą.
+
+Išsaugotas ankstesnių versijų funkcionalumas, objektinio programavimo principai, konteinerių palaikymas, skirstymo strategijos ir automatiniai testai.
+
+### Doxygen dokumentacija
+
+Programos šaltinio kodas papildytas specialiais Doxygen komentarais, iš kurių automatiškai generuojama HTML dokumentacija.
+
+Dokumentacijai generuoti naudota Doxygen 1.14.0 versija.
+
+| Dokumentuojamas failas | Dokumentacijos turinys |
+|---|---|
+| `zmogus.h` | Abstrakti bazinė klasė, konstruktoriai, destruktorius, metodai ir duomenų laukai. |
+| `zmogus.cpp` | Bazinės klasės realizacija. |
+| `studentas.h` | Studentas klasė, konstruktoriai, operatoriai, metodai ir privatūs duomenų laukai. |
+| `studentas.cpp` | Studentas klasės realizacija. |
+| `failai.h` | Failų apdorojimo funkcijų deklaracijos. |
+| `failai.cpp` | Failų nuskaitymo, generavimo ir išvedimo realizacija. |
+| `main.cpp` | Pagrindinė programos logika, rūšiavimas, skirstymo strategijos ir atminties įverčiai. |
+
+Dokumentacijoje naudojamos Doxygen žymos:
+
+| Žyma | Paskirtis |
+|---|---|
+| `@file` | Failo dokumentacija. |
+| `@brief` | Trumpas aprašymas. |
+| `@details` | Išsamus aprašymas. |
+| `@param` | Funkcijos parametro aprašymas. |
+| `@return` | Grąžinamos reikšmės aprašymas. |
+| `@throws` | Galimų išimčių aprašymas. |
+| `@see` | Nuoroda į susijusią dokumentaciją. |
+| `@mainpage` | Pagrindinio dokumentacijos puslapio aprašymas. |
+| `@section` | Dokumentacijos skyriaus apibrėžimas. |
+
+Sugeneruotoje dokumentacijoje pateikiami klasių aprašymai, paveldėjimo diagramos, metodų deklaracijos, parametrų aprašymai, duomenų laukai, šaltinio kodas ir paieškos sistema.
+
+### Dokumentacijos atidarymas
+
+Visa sugeneruota HTML dokumentacija saugoma atskirame `doxygen/` kataloge.
+
+Pagrindinis dokumentacijos failas: [doxygen/index.html](doxygen/index.html).
+
+Norint peržiūrėti dokumentaciją, reikia atsisiųsti projekto šaltinio kodą ir naršyklėje atidaryti `doxygen/index.html` failą.
+
+Dokumentacijai peržiūrėti papildomai diegti Doxygen nereikia.
+
+### Dokumentacijos generavimas
+
+Norint iš naujo sugeneruoti dokumentaciją, reikalingas Doxygen.
+
+MSYS2 UCRT64 aplinkoje jį galima įdiegti naudojant komandą:
+
+```bash
+pacman -S mingw-w64-ucrt-x86_64-doxygen
+```
+
+Dokumentacijos generavimas projekto kataloge:
+
+```bash
+doxygen Doxyfile
+```
+
+Generavimo rezultatų išsaugojimas ir įspėjimų bei klaidų patikra:
+
+```bash
+doxygen Doxyfile > doxygen_generation.log 2>&1
+grep -inE "warning|error" doxygen_generation.log
+```
+
+Galutinio dokumentacijos generavimo metu įspėjimų ir klaidų neaptikta.
+
+Generavimo žurnalas nėra įtrauktas į Git saugyklą.
+
+### Doxygen dokumentacijos ekrano nuotraukos
+
+#### Pagrindinis dokumentacijos puslapis
+
+![Doxygen pagrindinis puslapis](screenshots/v20_doxygen_main.png)
+
+#### Studentas klasės dokumentacija
+
+![Studentas klasės dokumentacija](screenshots/v20_doxygen_studentas.png)
+
+#### Zmogus klasės dokumentacija
+
+![Zmogus klasės dokumentacija](screenshots/v20_doxygen_zmogus.png)
+
+### Vienetinių testų karkasas
+
+v2.0 versijoje integruotas lengvas C++ vienetinių testų karkasas doctest 2.4.11.
+
+Doctest priklausomybė automatiškai atsisiunčiama naudojant CMake `FetchContent`. Testų realizacija pateikta `test_doctest.cpp` faile.
+
+Ankstesnis `test_studentas.cpp` testų rinkinys išsaugotas.
+
+| Testavimo priemonė | Failas | CTest rinkinio pavadinimas |
+|---|---|---|
+| assert | `test_studentas.cpp` | `StudentasTestai` |
+| doctest | `test_doctest.cpp` | `StudentasDoctest` |
+
+### Doctest tikrinimo priemonės
+
+| Priemonė | Paskirtis |
+|---|---|
+| `TEST_CASE` | Atskiro testavimo atvejo apibrėžimas. |
+| `SUBCASE` | Atskirų scenarijų tikrinimas viename testavimo atvejyje. |
+| `CHECK` | Sąlygos tikrinimas, tęsiant testą nesėkmės atveju. |
+| `REQUIRE` | Sąlygos tikrinimas, nutraukiant einamąjį testą nesėkmės atveju. |
+| `CHECK_FALSE` | Tikrinimas, ar sąlyga yra neteisinga. |
+| `REQUIRE_FALSE` | Būtinas neteisingos sąlygos tikrinimas. |
+| `CHECK_THROWS_AS` | Tikrinimas, ar išmetama nurodyto tipo išimtis. |
+| `doctest::Approx` | Apytikslis slankiojo kablelio skaičių palyginimas. |
+
+### Vienetinių testų rezultatai
+
+| Nr. | Testavimo atvejis | Tikrinimai | Rezultatas |
+|---:|---|---:|---|
+| 1 | Numatytasis konstruktorius | 6 | Sėkmingas |
+| 2 | Parametrizuotas konstruktorius | 7 | Sėkmingas |
+| 3 | Neteisingų pažymių tikrinimas | 4 | Sėkmingas |
+| 4 | Galutinių balų skaičiavimas | 6 | Sėkmingas |
+| 5 | Kopijavimo konstruktorius | 7 | Sėkmingas |
+| 6 | Kopijavimo priskyrimo operatorius | 7 | Sėkmingas |
+| 7 | Abstrakcija ir paveldėjimas | 4 | Sėkmingas |
+| 8 | Polimorfizmas | 3 | Sėkmingas |
+| 9 | Įvesties operatorius | 8 | Sėkmingas |
+| 10 | Išvesties operatorius | 5 | Sėkmingas |
+| | **Iš viso** | **57** | **100 %** |
+
+Galutinių balų skaičiavimo testas apima tris scenarijus: nelyginį namų darbų kiekį, lyginį namų darbų kiekį ir atvejį, kai namų darbų nėra.
+
+Kopijavimo testai tikrina visų duomenų reikšmių sutapimą ir namų darbų vektorių atminties nepriklausomumą.
+
+Abstrakcijos ir paveldėjimo testas tikrina bazinės klasės abstraktumą, paveldėjimo ryšį ir virtualaus destruktoriaus egzistavimą.
+
+Polimorfizmo testas palygina tiesioginę studento išvestį su išvestimi per bazinės klasės nuorodą.
+
+### Galutinis kompiliavimas ir testavimas
+
+Galutinis kompiliavimas atliktas naujame kompiliavimo kataloge, naudojant Release režimą, GCC 15.2.0 ir Ninja.
+
+```bash
+cmake -S . -B build_v20_final -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build_v20_final
+ctest --test-dir build_v20_final --output-on-failure
+./build_v20_final/test_doctest.exe
+```
+
+| CTest rodiklis | Rezultatas |
+|---|---:|
+| Testų rinkiniai | 2 |
+| Sėkmingi rinkiniai | 2 |
+| Nesėkmingi rinkiniai | 0 |
+| Sėkmingumas | 100 % |
+
+| Doctest rodiklis | Rezultatas |
+|---|---:|
+| Testavimo atvejai | 10 |
+| Sėkmingi atvejai | 10 |
+| Nesėkmingi atvejai | 0 |
+| Praleisti atvejai | 0 |
+| Tikrinimai | 57 |
+| Sėkmingi tikrinimai | 57 |
+| Nesėkmingi tikrinimai | 0 |
+| Sėkmingumas | 100 % |
+
+CTest skaičiuoja testų rinkinius, o doctest pateikia atskirų testavimo atvejų ir tikrinimų rezultatus.
+
+Po galutinio Doxygen pradinio puslapio papildymo programa pakartotinai sukompiliuota ir abu testų rinkiniai paleisti sėkmingai.
+
+#### CTest rezultatai
+
+![v2.0 CTest rezultatai](screenshots/v20_ctest.png)
+
+#### Doctest rezultatai
+
+![v2.0 doctest rezultatai](screenshots/v20_doctest.png)
+
+### Git saugyklos struktūra
+
+Git saugykloje saugomas programos šaltinio kodas, CMake konfigūracija, Doxygen konfigūracija ir HTML dokumentacija, automatiniai testai, ankstesnių tyrimų rezultatai bei ekrano nuotraukos.
+
+Kompiliavimo katalogai, vykdomieji failai, laikini testavimo failai ir generavimo žurnalai į saugyklą neįtraukiami.
+
+### v2.0 išvados
+
+- Parengta išsami programos klasių ir funkcijų Doxygen dokumentacija.
+- Sugeneruota HTML dokumentacija su klasių paveldėjimo diagramomis ir paieškos sistema.
+- Integruotas doctest vienetinių testų karkasas naudojant CMake.
+- Visi 10 doctest testavimo atvejų ir 57 tikrinimai atlikti sėkmingai.
+- Abu CTest testų rinkiniai sėkmingai įvykdyti Release režimu.
+- Išsaugoti ankstesnių versijų automatiniai testai, funkcionalumas ir tyrimų rezultatai.
+- Dokumentacija sugeneruota be aptiktų įspėjimų ir klaidų.
+
+v2.0 versijoje dėmesys skiriamas techninei dokumentacijai ir vienetiniam testavimui. Naujas spartos tyrimas neatliktas. Sėkmingi vienetiniai testai patvirtina patikrintų scenarijų veikimą, tačiau negarantuoja visų galimų programos naudojimo atvejų teisingumo.
