@@ -1,3 +1,8 @@
+/**
+ * @file failai.cpp
+ * @brief Studentų duomenų nuskaitymo, generavimo ir išvedimo realizacija.
+ */
+
 #include "failai.h"
 #include <iostream>
 #include <fstream>
@@ -7,6 +12,18 @@
 
 using namespace std;
 
+/**
+ * @brief Universali studentų duomenų nuskaitymo funkcija.
+ * @details Nuskaito failo antraštę, nustato namų darbų
+ * pažymių skaičių ir tikrina studentų įrašų korektiškumą.
+ * Nepavykus atidaryti failo, prašoma įvesti kitą pavadinimą.
+ * Aptikus netinkamą įrašą, nuskaitymas nutraukiamas,
+ * tačiau anksčiau nuskaityti studentai išsaugomi.
+ * @tparam Konteineris Studentų konteinerio tipas (vector arba list).
+ * @param studentai Konteineris, į kurį pridedami studentai.
+ * @param failoPavadinimas Nuskaitomo failo pavadinimas.
+ * @see Studentas
+ */
 template <typename Konteineris>
 void nuskaitytiFailaImpl(Konteineris& studentai,
                      string failoPavadinimas) {
@@ -96,6 +113,17 @@ void generuotiFaila(int studentuKiekis) {
     cout << "Sukurtas failas: " << failoPavadinimas << endl;
 }
 
+/**
+ * @brief Universali studentų duomenų išvedimo į failą funkcija.
+ * @details Sukuria failą su antrašte ir išveda studentų
+ * duomenis naudodama polimorfinį spausdinti() metodą.
+ * Išvedami vardai, pavardės ir abu apskaičiuoti galutiniai
+ * pažymiai. Esamas išvesties failas perrašomas.
+ * @tparam Konteineris Studentų konteinerio tipas (vector arba list).
+ * @param studentai Išvedamų studentų konteineris.
+ * @param failoPavadinimas Išvesties failo pavadinimas.
+ * @see Zmogus::spausdinti()
+ */
 template <typename Konteineris>
 void isvestiFailaImpl(const Konteineris& studentai,
                   string failoPavadinimas) {
