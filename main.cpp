@@ -1,3 +1,10 @@
+/**
+ * @file main.cpp
+ * @brief Pagrindinės studentų duomenų apdorojimo funkcijos.
+ * @details Realizuojamas studentų rūšiavimas, skirstymas,
+ * atminties vertinimas ir programos valdymas.
+ */
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -15,19 +22,46 @@
 
 using namespace std;
 
+/**
+ * @brief Rūšiuoja vector konteinerio studentus.
+ * @details Naudojamas std::sort algoritmas.
+ * Atliekama O(n log n) palyginimų.
+ * @tparam Palyginimas Palyginimo funkcijos tipas.
+ * @param studentai Rūšiuojamų studentų konteineris.
+ * @param palyginimas Studentų palyginimo funkcija.
+ */
 template <typename Palyginimas>
 void rusiuotiStudentus(vector<Studentas>& studentai,
                        Palyginimas palyginimas) {
     sort(studentai.begin(), studentai.end(), palyginimas);
 }
 
+/**
+ * @brief Rūšiuoja list konteinerio studentus.
+ * @details Naudojamas std::list::sort metodas,
+ * kuris rūšiuoja elementus jų nekopijuodamas.
+ * Atliekama O(n log n) palyginimų.
+ * @tparam Palyginimas Palyginimo funkcijos tipas.
+ * @param studentai Rūšiuojamų studentų konteineris.
+ * @param palyginimas Studentų palyginimo funkcija.
+ */
 template <typename Palyginimas>
 void rusiuotiStudentus(list<Studentas>& studentai,
                        Palyginimas palyginimas) {
     studentai.sort(palyginimas);
 }
 
-// 1 strategija - studentu kopijavimas i du naujus konteinerius
+/**
+ * @brief Pirmoji studentų skirstymo strategija.
+ * @details Studentai kopijuojami į du atskirus konteinerius.
+ * Originalus studentų konteineris nekeičiamas.
+ * Laiko sudėtingumas O(n), laikant kopijavimo kainą pastovia.
+ * @tparam Konteineris Studentų konteinerio tipas.
+ * @param studentai Pradinis studentų konteineris.
+ * @param vargsiukai Studentai, kurių galutinis pažymys mažesnis už 5.
+ * @param kietiakai Studentai, kurių galutinis pažymys ne mažesnis už 5.
+ * @param vertinimoBudas 1 - vidurkis, 2 - mediana.
+ */
 template <typename Konteineris>
 void skirstyti1(const Konteineris& studentai,
                 Konteineris& vargsiukai,
@@ -52,7 +86,17 @@ void skirstyti1(const Konteineris& studentai,
     }
 }
 
-// 2 strategija - studentu skirstymas naudojant vector
+/**
+ * @brief Antroji studentų skirstymo strategija naudojant vector.
+ * @details Silpnesni studentai kopijuojami į vargsiukų
+ * konteinerį ir pašalinami iš pradinio konteinerio.
+ * Stipresni studentai lieka pradiniame konteineryje.
+ * Blogiausiu atveju laiko sudėtingumas O(n^2),
+ * nes erase() perstumia likusius elementus.
+ * @param studentai Pradinis studentų konteineris.
+ * @param vargsiukai Silpnesnių studentų konteineris.
+ * @param vertinimoBudas 1 - vidurkis, 2 - mediana.
+ */
 void skirstyti2(vector<Studentas>& studentai,
                 vector<Studentas>& vargsiukai,
                 int vertinimoBudas) {
@@ -78,7 +122,17 @@ void skirstyti2(vector<Studentas>& studentai,
     }
 }
 
-// 2 strategija - studentu skirstymas naudojant list
+/**
+ * @brief Antroji studentų skirstymo strategija naudojant list.
+ * @details Silpnesni studentai kopijuojami į vargsiukų
+ * konteinerį ir pašalinami iš pradinio konteinerio.
+ * Stipresni studentai lieka pradiniame konteineryje.
+ * Laiko sudėtingumas O(n), laikant kopijavimo kainą pastovia,
+ * nes vieno list elemento pašalinimas atliekamas per O(1).
+ * @param studentai Pradinis studentų konteineris.
+ * @param vargsiukai Silpnesnių studentų konteineris.
+ * @param vertinimoBudas 1 - vidurkis, 2 - mediana.
+ */
 void skirstyti2(list<Studentas>& studentai,
                 list<Studentas>& vargsiukai,
                 int vertinimoBudas) {
@@ -104,7 +158,19 @@ void skirstyti2(list<Studentas>& studentai,
     }
 }
 
-// 3 strategija - optimizuota pirma Vector strategija
+/**
+ * @brief Optimizuota studentų skirstymo strategija naudojant vector.
+ * @details Naudojami std::count_if, reserve(), std::copy_if
+ * ir std::remove_copy_if.
+ * Išankstinis atminties rezervavimas sumažina papildomų
+ * atminties perskirstymų poreikį.
+ * Originalus konteineris nekeičiamas.
+ * Laiko sudėtingumas O(n), laikant kopijavimo kainą pastovia.
+ * @param studentai Pradinis studentų konteineris.
+ * @param vargsiukai Silpnesnių studentų konteineris.
+ * @param kietiakai Stipresnių studentų konteineris.
+ * @param vertinimoBudas 1 - vidurkis, 2 - mediana.
+ */
 void skirstyti3(const vector<Studentas>& studentai,
                 vector<Studentas>& vargsiukai,
                 vector<Studentas>& kietiakai,
@@ -131,7 +197,17 @@ void skirstyti3(const vector<Studentas>& studentai,
                    back_inserter(kietiakai), silpnas);
 }
 
-// 3 strategija - optimizuota antra List strategija
+/**
+ * @brief Optimizuota studentų skirstymo strategija naudojant list.
+ * @details Naudojamas splice() metodas, kuris perkelia
+ * silpnesnių studentų mazgus nekopijuodamas objektų.
+ * Stipresni studentai lieka pradiniame konteineryje.
+ * Trečiasis funkcijos argumentas nenaudojamas.
+ * Laiko sudėtingumas O(n).
+ * @param studentai Pradinis studentų konteineris.
+ * @param vargsiukai Silpnesnių studentų konteineris.
+ * @param vertinimoBudas 1 - vidurkis, 2 - mediana.
+ */
 void skirstyti3(list<Studentas>& studentai,
                 list<Studentas>& vargsiukai,
                 list<Studentas>&,
@@ -152,7 +228,15 @@ void skirstyti3(list<Studentas>& studentai,
     }
 }
 
-// Vector uzimamos atminties ivertinimas baitais
+/**
+ * @brief Apytiksliai įvertina vector konteinerio užimamą atmintį.
+ * @details Įvertinamas konteinerio dydis, rezervuota vieta
+ * Studentas objektams ir namų darbų pažymių vektoriams.
+ * Neįtraukiamos papildomos string atminties sąnaudos
+ * ir atminties skirstytuvo pridėtinės sąnaudos.
+ * @param studentai Vertinamas studentų konteineris.
+ * @return Apytikslis atminties dydis baitais.
+ */
 size_t atmintiesDydis(const vector<Studentas>& studentai) {
     size_t dydis = sizeof(studentai);
     dydis += studentai.capacity() * sizeof(Studentas);
@@ -164,7 +248,15 @@ size_t atmintiesDydis(const vector<Studentas>& studentai) {
     return dydis;
 }
 
-// List uzimamos atminties ivertinimas baitais
+/**
+ * @brief Apytiksliai įvertina list konteinerio užimamą atmintį.
+ * @details Įvertinamas konteinerio dydis, Studentas objektai,
+ * dvi rodyklės kiekvienam mazgui ir namų darbų vektoriai.
+ * Neįtraukiamos papildomos string atminties sąnaudos
+ * ir atminties skirstytuvo pridėtinės sąnaudos.
+ * @param studentai Vertinamas studentų konteineris.
+ * @return Apytikslis atminties dydis baitais.
+ */
 size_t atmintiesDydis(const list<Studentas>& studentai) {
     size_t dydis = sizeof(studentai);
     dydis += studentai.size() * (sizeof(Studentas) + 2 * sizeof(void*));
@@ -176,6 +268,17 @@ size_t atmintiesDydis(const list<Studentas>& studentai) {
     return dydis;
 }
 
+/**
+ * @brief Vykdo pagrindinę studentų duomenų apdorojimo programą.
+ * @details Valdo duomenų įvestį, failų generavimą,
+ * galutinių pažymių skaičiavimą, rūšiavimą, skirstymą,
+ * vykdymo laiko matavimą ir atminties vertinimą.
+ * Rezultatai išvedami į failus ir, esant numatytoms
+ * sąlygoms, į konsolę.
+ * @tparam Konteineris Studentų konteinerio tipas (vector arba list).
+ * @return 0 įprastai užbaigus funkciją, 1 aptikus
+ * tam tikrus netinkamus naudotojo pasirinkimus.
+ */
 template <typename Konteineris>
 int vykdytiPrograma() {
     srand(time(nullptr));
@@ -491,6 +594,13 @@ int vykdytiPrograma() {
     return 0;
 }
 
+/**
+ * @brief Pagrindinė programos funkcija.
+ * @details Leidžia naudotojui pasirinkti vector arba list
+ * konteinerį ir paleidžia atitinkamą programos realizaciją.
+ * @return Programos baigimo kodas.
+ * @see vykdytiPrograma()
+ */
 int main() {
     int konteinerioBudas;
 
